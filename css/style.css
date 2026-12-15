@@ -92,12 +92,20 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 /* Matcha theme: sidebar brand icon uses deep matcha */
 .sidebar-brand .brand-icon {
   width: 40px; height: 40px;
-  background: #3A6020;
+  background: #2B4519;
   border-radius: var(--radius-sm);
   display: flex; align-items: center; justify-content: center;
   color: var(--white);
   font-size: 20px;
   flex-shrink: 0;
+  overflow: hidden;
+}
+
+.sidebar-brand .brand-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 .sidebar-brand .brand-name {
@@ -215,6 +223,30 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 .sidebar-user .user-info .user-role {
   font-size: 11px;
   color: var(--secondary-text);
+  word-break: break-all;
+}
+
+.btn-logout {
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--cream);
+  color: var(--secondary-text);
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all var(--transition);
+}
+
+.btn-logout:hover {
+  background: #FEF2F2;
+  color: #B91C1C;
+  border-color: #FECACA;
 }
 
 /* Mobile overlay */
@@ -319,6 +351,27 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   font-size: 13px;
   font-weight: 600;
   color: var(--main-text);
+}
+
+.topbar-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 99px;
+  border: 1px solid var(--border-color);
+  background: var(--cream);
+  color: var(--secondary-text);
+  font-size: 13px;
+  font-weight: 600;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+
+.topbar-logout-btn:hover {
+  background: #FEF2F2;
+  color: #B91C1C;
+  border-color: #FECACA;
 }
 
 /* ============================================================
@@ -632,4 +685,6 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 
 @media (max-width: 480px) {
   .topbar-user .user-name-top { display: none; }
+  .topbar-logout-btn span { display: none; }
+  .topbar-logout-btn { padding: 8px 10px; }
 }

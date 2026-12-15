@@ -77,12 +77,20 @@
       margin-bottom: 28px;
     }
     .left-brand-icon {
-      width: 36px; height: 36px;
+      width: 38px; height: 38px;
       background: var(--dark-green);
-      border-radius: 8px;
+      border-radius: 10px;
       display: flex; align-items: center; justify-content: center;
       color: #fff;
       font-size: 18px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .left-brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
     }
     .left-brand-name {
       font-size: 16px;
@@ -282,7 +290,7 @@
     <div class="left">
       <div>
         <div class="left-brand">
-          <div class="left-brand-icon"><i class="bi bi-leaf-fill"></i></div>
+          <div class="left-brand-icon"><img src="assets/images/logo.svg" alt="Logo PlantCare"></div>
           <div>
             <div class="left-brand-name">PlantCare</div>
             <div class="left-brand-sub">Pelacak Perawatan Tanaman</div>
@@ -311,10 +319,10 @@
       <!-- Login Form -->
       <form id="login-form">
         <div class="field">
-          <label class="field-label" for="login-email">Surel</label>
+          <label class="field-label" for="login-email">Username</label>
           <div class="field-wrap">
-            <i class="bi bi-envelope field-icon"></i>
-            <input class="field-input" type="email" id="login-email" placeholder="nama@contoh.com" autocomplete="email" required>
+            <i class="bi bi-person field-icon"></i>
+            <input class="field-input" type="text" id="login-email" placeholder="Masukkan username" autocomplete="username" required>
           </div>
         </div>
         <div class="field">
@@ -333,17 +341,17 @@
       <!-- Register Form -->
       <form id="register-form" style="display:none;">
         <div class="field">
-          <label class="field-label" for="reg-email">Surel</label>
+          <label class="field-label" for="reg-email">Username</label>
           <div class="field-wrap">
-            <i class="bi bi-envelope field-icon"></i>
-            <input class="field-input" type="email" id="reg-email" placeholder="nama@contoh.com" autocomplete="email" required>
+            <i class="bi bi-person field-icon"></i>
+            <input class="field-input" type="text" id="reg-email" placeholder="Masukkan username" autocomplete="username" required>
           </div>
         </div>
         <div class="field">
           <label class="field-label" for="reg-password">Kata Sandi</label>
           <div class="field-wrap">
             <i class="bi bi-lock field-icon"></i>
-            <input class="field-input" type="password" id="reg-password" placeholder="Min. 6 karakter" autocomplete="new-password" required>
+            <input class="field-input" type="password" id="reg-password" placeholder="Min. 4 karakter" autocomplete="new-password" required>
             <button type="button" class="pwd-eye" id="toggle-reg-pwd"><i class="bi bi-eye"></i></button>
           </div>
         </div>
@@ -375,16 +383,42 @@
   <script>
   (function(){
     'use strict';
-    if(localStorage.getItem('plantcare_user')){ window.location.replace('index.html'); return; }
 
-    // ── Seed data dummy agar bisa login langsung ──────────
+    function safeGet(k){
+      try{ return localStorage.getItem(k) || sessionStorage.getItem(k); }
+      catch(e){ try{ return sessionStorage.getItem(k); }catch{ return null; } }
+    }
+    function safeSet(k,v){
+      try{ localStorage.setItem(k,v); }catch(e){}
+      try{ sessionStorage.setItem(k,v); }catch(e){}
+    }
+    function safeRemove(k){
+      try{ localStorage.removeItem(k); }catch(e){}
+      try{ sessionStorage.removeItem(k); }catch(e){}
+    }
+
+    function getUsers(){
+      try{
+        const parsed=JSON.parse(safeGet('plantcare_users'));
+        return Array.isArray(parsed)?parsed:[];
+      }catch{ return []; }
+    }
+    function setUsers(u){ safeSet('plantcare_users',JSON.stringify(u)); }
+
+    // ── Pastikan akun dummy mudah diingat selalu tersedia ──
     (function seedDummyUser() {
-      const existing = localStorage.getItem('plantcare_users');
-      if (!existing || JSON.parse(existing).length === 0) {
-        localStorage.setItem('plantcare_users', JSON.stringify([
-          { email: 'plantlover@plantcare.id', password: 'tanaman123' }
-        ]));
-      }
+      const users=getUsers();
+      const seeds=[
+        { username: 'admin', email: 'admin', password: '123456' },
+        { username: 'plantlover', email: 'plantlover', password: '123456' },
+        { username: 'plantlover@plantcare.id', email: 'plantlover@plantcare.id', password: 'tanaman123' }
+      ];
+      let changed=false;
+      seeds.forEach(s=>{
+        const exists=users.some(u=>u&&((u.username||u.email)||'').toLowerCase()===s.username);
+        if(!exists){ users.unshift(s); changed=true; }
+      });
+      if(changed) setUsers(users);
     })();
 
     const loginForm=document.getElementById('login-form');
@@ -400,8 +434,12 @@
       alertIcon.className=type==='success'?'bi bi-check-circle-fill':'bi bi-exclamation-circle-fill';
     }
     function hideAlert(){ alertBox.className='alert-box'; }
-    function getUsers(){ try{return JSON.parse(localStorage.getItem('plantcare_users'))||[];}catch{return[];} }
-    function setUsers(u){ localStorage.setItem('plantcare_users',JSON.stringify(u)); }
+
+    // Jika datang dari tombol Keluar, bersihkan sesi dan tampilkan pesan
+    if (window.location.search.indexOf('logout=1') !== -1) {
+      safeRemove('plantcare_user');
+      showAlert('Anda berhasil keluar dari akun.', 'success');
+    }
 
     function rebind(){
       const btn=document.getElementById('switch-btn');
@@ -427,29 +465,31 @@
 
     loginForm.addEventListener('submit',function(e){
       e.preventDefault();
-      const email=document.getElementById('login-email').value.trim();
+      const ident=document.getElementById('login-email').value.trim();
       const pwd=document.getElementById('login-password').value;
-      const user=getUsers().find(u=>u.email===email&&u.password===pwd);
-      if(!user){showAlert('Surel atau kata sandi salah.','error');return;}
-      localStorage.setItem('plantcare_user',JSON.stringify({email}));
+      const user=getUsers().find(u=>u&&((u.username||u.email)||'').toLowerCase()===ident.toLowerCase()&&u.password===pwd);
+      if(!user){showAlert('Username atau kata sandi salah.','error');return;}
+      const activeName=user.username||user.email;
+      safeSet('plantcare_user',JSON.stringify({email:activeName,username:activeName}));
       showAlert('Berhasil masuk! Mengarahkan…','success');
-      setTimeout(()=>window.location.replace('index.html'),1200);
+      setTimeout(()=>window.location.replace('index.html'),900);
     });
 
     regForm.addEventListener('submit',function(e){
       e.preventDefault();
-      const email=document.getElementById('reg-email').value.trim();
+      const ident=document.getElementById('reg-email').value.trim();
       const pwd=document.getElementById('reg-password').value;
       const confirm=document.getElementById('reg-confirm').value;
-      if(pwd.length<6){showAlert('Kata sandi minimal 6 karakter.','error');return;}
+      if(!ident){showAlert('Username wajib diisi.','error');return;}
+      if(pwd.length<4){showAlert('Kata sandi minimal 4 karakter.','error');return;}
       if(pwd!==confirm){showAlert('Konfirmasi kata sandi tidak cocok.','error');return;}
       const users=getUsers();
-      if(users.some(u=>u.email===email)){showAlert('Surel ini sudah terdaftar.','error');return;}
-      users.push({email,password:pwd});
+      if(users.some(u=>u&&((u.username||u.email)||'').toLowerCase()===ident.toLowerCase())){showAlert('Username ini sudah terdaftar.','error');return;}
+      users.push({username:ident,email:ident,password:pwd});
       setUsers(users);
-      localStorage.setItem('plantcare_user',JSON.stringify({email}));
+      safeSet('plantcare_user',JSON.stringify({email:ident,username:ident}));
       showAlert('Akun berhasil dibuat! Mengarahkan…','success');
-      setTimeout(()=>window.location.replace('index.html'),1200);
+      setTimeout(()=>window.location.replace('index.html'),900);
     });
 
     function pwdToggle(inputId,btnId){
