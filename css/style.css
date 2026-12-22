@@ -353,25 +353,293 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   color: var(--main-text);
 }
 
-.topbar-logout-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
+/* ── Notifikasi Otomatis (Bell & Dropdown) ─────────────────── */
+.notif-wrap {
+  position: relative;
+}
+
+.notif-bell-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
   border-radius: 99px;
   border: 1px solid var(--border-color);
   background: var(--cream);
-  color: var(--secondary-text);
-  font-size: 13px;
+  color: var(--dark-green);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  transition: all var(--transition);
+}
+
+.notif-bell-btn:hover,
+.notif-bell-btn.active {
+  background: var(--light-green);
+  border-color: var(--primary-green);
+  color: var(--dark-green);
+}
+
+.notif-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: #DC2626;
+  color: #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 19px;
+  text-align: center;
+  border: 2px solid var(--white);
+  display: none;
+}
+
+.notif-badge.show {
+  display: inline-block;
+}
+
+.notif-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 350px;
+  max-width: calc(100vw - 24px);
+  background: var(--white);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  z-index: 300;
+  display: none;
+  overflow: hidden;
+}
+
+.notif-panel.open {
+  display: block;
+  animation: notifDrop 0.18s ease-out;
+}
+
+@keyframes notifDrop {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.notif-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--cream);
+}
+
+.notif-panel-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dark-green);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.notif-read-all-btn {
+  font-size: 11.5px;
   font-weight: 600;
+  color: var(--primary-green);
+  padding: 4px 8px;
+  border-radius: 6px;
   transition: all var(--transition);
   white-space: nowrap;
 }
 
-.topbar-logout-btn:hover {
-  background: #FEF2F2;
+.notif-read-all-btn:hover {
+  background: var(--light-green);
+  color: var(--dark-green);
+}
+
+.notif-browser-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 16px;
+  background: #F4F9EC;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 12px;
+  color: var(--secondary-text);
+}
+
+.notif-browser-btn {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--dark-green);
+  background: var(--white);
+  border: 1px solid var(--border-color);
+  border-radius: 99px;
+  padding: 3px 10px;
+  white-space: nowrap;
+  transition: all var(--transition);
+}
+
+.notif-browser-btn:hover {
+  background: var(--primary-green);
+  color: #FFFFFF;
+  border-color: var(--primary-green);
+}
+
+.notif-browser-btn.enabled {
+  background: var(--light-green);
+  color: var(--dark-green);
+  border-color: var(--primary-green);
+}
+
+.notif-list {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #EEF4E6;
+  cursor: pointer;
+  transition: background var(--transition);
+  text-decoration: none;
+  color: inherit;
+}
+
+.notif-item:last-child {
+  border-bottom: none;
+}
+
+.notif-item:hover {
+  background: var(--cream);
+}
+
+.notif-item.unread {
+  background: #F6FBEF;
+}
+
+.notif-item.unread:hover {
+  background: var(--light-green);
+}
+
+.notif-thumb {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--light-green);
+  border: 1px solid var(--border-color);
+}
+
+.notif-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.notif-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.notif-item-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--main-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notif-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary-green);
+  flex-shrink: 0;
+}
+
+.notif-item-msg {
+  font-size: 12px;
+  color: var(--secondary-text);
+  line-height: 1.4;
+  margin-bottom: 5px;
+}
+
+.notif-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.notif-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+.notif-tag.overdue {
+  background: #FEE2E2;
   color: #B91C1C;
-  border-color: #FECACA;
+}
+
+.notif-tag.due-today {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.notif-tag.mode {
+  background: var(--light-green);
+  color: var(--dark-green);
+}
+
+.notif-empty {
+  padding: 28px 18px;
+  text-align: center;
+  color: var(--secondary-text);
+  font-size: 13px;
+}
+
+.notif-empty i {
+  font-size: 28px;
+  color: var(--primary-green);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.notif-panel-footer {
+  padding: 9px 16px;
+  border-top: 1px solid var(--border-color);
+  background: var(--cream);
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.notif-panel-footer a {
+  color: var(--dark-green);
+  font-weight: 600;
+}
+
+.notif-panel-footer a:hover {
+  color: var(--primary-green);
+  text-decoration: underline;
 }
 
 /* ============================================================
@@ -685,6 +953,5 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 
 @media (max-width: 480px) {
   .topbar-user .user-name-top { display: none; }
-  .topbar-logout-btn span { display: none; }
-  .topbar-logout-btn { padding: 8px 10px; }
+  .notif-panel { right: -12px; width: 310px; }
 }
